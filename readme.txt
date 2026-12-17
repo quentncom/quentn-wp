@@ -3,7 +3,7 @@ Contributors: quentn
 Tags: Quentn, countdown, page restriction, email, marketing automation
 Requires at least: 4.6.0
 Tested up to: 7.0
-Stable tag: 1.2.16
+Stable tag: 1.2.17
 Requires PHP: 5.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -65,6 +65,11 @@ Answer to foo bar dilemma.
 4. Integration Elementor PRO forms with Quentn
 
 == Changelog ==
+
+= 1.2.17 =
+* Security Fix: Patched an unauthenticated account takeover in the Quentn autologin links (CVE-2026-126719). The link signature did not bind the boundaries between its fields, so a single valid link could be altered to log in as a different user. Thanks to Mohamed Amgad Khater (mamgad) for responsible disclosure!
+* Security: The signed requests from Quentn to the plugin's REST API are now validated just as strictly.
+* Fix: Expired or already used autologin links caused a fatal error on PHP 8 instead of showing the login page with an error message.
 
 = 1.2.16 =
 * Fix: The Quentn section in Elementor Pro forms failed to load on sites where Elementor initialises before the plugin's editor script, leaving Field Mapping empty or unusable.
@@ -199,6 +204,9 @@ Answer to foo bar dilemma.
 * Initial version.
 
 == Upgrade Notice ==
+
+= 1.2.17 - Security Update =
+This release patches a vulnerability in the Quentn autologin links that can be exploited without logging in. Please update immediately to keep your site secure.
 
 = 1.2.16 =
 Thanks for using Quentn Plugin! Please update the plugin to fix the Quentn section in Elementor Pro forms, which could fail to load and leave Field Mapping empty.
