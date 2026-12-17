@@ -1039,13 +1039,28 @@ class Quentn_Wp_Rest_Api
             return new WP_Error( 'api_key_not_set', esc_html__( 'API key is not configured', 'quentn-wp' ), array( 'status' => 401 ) );
         }
 
+        // The signature is sha256( data . vu . api_key ) without delimiters. Enforce the exact shape
+        // the Quentn core sends so the field boundaries are unambiguous: vu is a 10-digit Unix
+        // timestamp, data only uses base64 characters (standard or URL-safe, as produced by
+        // drupal_base64_encode()), hash is a string.
+        $vu = $request_body['vu'];
+        if ( is_int( $vu ) ) {
+            $vu = (string) $vu;
+        }
+        if ( ! is_string( $vu ) || 10 !== strlen( $vu ) || ! ctype_digit( $vu ) || ! is_string( $request_body['hash'] ) ) {
+            return new WP_Error( 'invalid_key', esc_html__( 'Authentication failed', 'quentn-wp' ), array( 'status' => 401 ) );
+        }
+        if ( isset( $request_body['data'] ) && ( ! is_string( $request_body['data'] ) || ! preg_match( '#^[A-Za-z0-9+/_=-]*$#', $request_body['data'] ) ) ) {
+            return new WP_Error( 'invalid_key', esc_html__( 'Authentication failed', 'quentn-wp' ), array( 'status' => 401 ) );
+        }
+
         // validate time
-        if( $request_body['vu'] <= time() ) {
+        if ( (int) $vu <= time() ) {
             return new WP_Error( 'time_expired', esc_html__( 'Time has expired', 'quentn-wp' ), array( 'status' => 401 ) );
         }
 
         // Calculate expected hash
-        $components = [ $request_body['vu'], $api_key ];
+        $components = [ $vu, $api_key ];
         if ( isset( $request_body['data'] ) ) {
             array_unshift( $components, $request_body['data'] );
         }
