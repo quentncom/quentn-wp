@@ -222,7 +222,7 @@ class Quentn_Wp_Page_Restrictions_List extends \WP_List_Table {
         if ( 'show-access' === $this->current_action() ) {
 
             wp_safe_redirect( add_query_arg( array(
-                'page_id' => sanitize_text_field( $_GET['page_id'] ),
+                'page_id' => isset( $_GET['page_id'] ) ? absint( wp_unslash( $_GET['page_id'] ) ) : 0,
             ),
                 admin_url( 'admin.php?page=quentn-page-access-overview' )
             ));

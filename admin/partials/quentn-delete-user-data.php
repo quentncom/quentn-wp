@@ -4,18 +4,19 @@
     }
 
     if( isset( $_GET['update'] ) ) {
-        $action = sanitize_key( $_GET['update'] );
-        if($action == 'quentn-user-data-delete') {
+        $quentn_action = sanitize_key( $_GET['update'] );
+        if($quentn_action == 'quentn-user-data-delete') {
             global $wpdb;
-            if ( ! wp_verify_nonce($_REQUEST['qntn_user_data_nonce_delete_nonce'] , 'qntn_user_data_nonce' ) ) {
-                die( 'Nope! Security check failed' );
+            check_admin_referer( 'qntn_user_data_nonce', 'qntn_user_data_nonce_delete_nonce' );
+            if ( ! current_user_can( 'manage_options' ) ) {
+                wp_die( esc_html__( 'Sorry, you are not allowed to do this.', 'quentn-wp' ), 403 );
             }
             //if there is plus sign in email address
-            $email = str_replace(" ","+", sanitize_email( $_GET['email'] ) );
-            $query =   $wpdb->delete( $wpdb->prefix . TABLE_QUENTN_USER_DATA, ['email' => $email ], [ '%s' ] );
+            $quentn_email = isset( $_GET['email'] ) ? str_replace( " ", "+", sanitize_email( wp_unslash( $_GET['email'] ) ) ) : '';
+            $quentn_deleted = $wpdb->delete( $wpdb->prefix . TABLE_QUENTN_USER_DATA, ['email' => $quentn_email ], [ '%s' ] );
 
             //add and remove items from a query string
-            wp_safe_redirect( esc_url_raw( remove_query_arg( ['quentn-user-data-delete', 'qntn_user_data_nonce_delete_nonce'], esc_url_raw( add_query_arg( [ 'update' => 'quentn-user-data-deleted', 'deleted' => $query ] ) ) ) ) );
+            wp_safe_redirect( esc_url_raw( remove_query_arg( ['quentn-user-data-delete', 'qntn_user_data_nonce_delete_nonce'], esc_url_raw( add_query_arg( [ 'update' => 'quentn-user-data-deleted', 'deleted' => $quentn_deleted ] ) ) ) ) );
             exit;
         }
     }
@@ -28,8 +29,8 @@
             <td>
                 <input required name="email" type="email" id="email" placeholder="<?php  esc_html_e( 'Email', 'quentn-wp' ) ?>">
                 <label for="email"> <?php printf( esc_html__( 'Enter email address to delete related contact data.', 'quentn-wp'  ) ); ?></label>
-                <input name='page' type="hidden" value="<?php echo esc_html( sanitize_text_field( $_REQUEST['page'] ) ) ?>">
-                <input name='tab' type="hidden" value="<?php echo esc_html( sanitize_text_field( $_REQUEST['tab'] ) ) ?>">
+                <input name='page' type="hidden" value="quentn-dashboard">
+                <input name='tab' type="hidden" value="quentn_settings">
                 <input name='update' type="hidden" value="quentn-user-data-delete">
                 <?php wp_nonce_field( 'qntn_user_data_nonce', 'qntn_user_data_nonce_delete_nonce' ); ?>
             </td>

@@ -5,12 +5,6 @@ namespace QuentnWP\Admin\Utility;
 class Helper
 {
 
-    //key for openssl_encrypt
-    const PLUGIN_HASH_KEY = 34321213234;
-
-    //A non-NULL Initialization Vector for openssl_encrypt
-    const PLUGIN_HASH_IV = 343212132;
-
     //Check if cookie notice plugin is active
     public static function is_cookie_notice_plugin_enabled() {
         $return = false;
@@ -77,43 +71,48 @@ class Helper
     }
 
     /**
-     * simple method to encrypt or decrypt a plain text string
-     * initialization vector(IV) has to be the same when encrypting and decrypting
+     * Sanitize callback for options stored as (nested) arrays
      *
-     * @param string $action: can be 'encrypt' or 'decrypt'
-     * @param string $string: string to encrypt or decrypt
+     * @param mixed $value
+     * @return array
+     */
+    public static function sanitize_array_option( $value ) {
+        return is_array( $value ) ? map_deep( $value, 'sanitize_text_field' ) : array();
+    }
+
+    /**
+     * Sanitize callback for checkbox options
      *
+     * @param mixed $value
+     * @return string '1' if checked, otherwise an empty string
+     */
+    public static function sanitize_checkbox_option( $value ) {
+        return empty( $value ) ? '' : '1';
+    }
+
+    /**
+     * Sanitize callback for numeric options
+     *
+     * @param mixed $value
      * @return string
      */
-    public static function encrypt_decrypt( $action, $string ) {
-        $output = false;
-        $encrypt_method = "AES-256-CBC";
-        $secret_key = self::PLUGIN_HASH_KEY;
-        $secret_iv = self::PLUGIN_HASH_IV;
-        // hash
-        $key = hash('sha256', $secret_key);
-
-        // iv - encrypt method AES-256-CBC expects 16 bytes - else you will get a warning
-        $iv = substr(hash('sha256', $secret_iv), 0, 16);
-        if ( $action == 'encrypt' ) {
-            $output = openssl_encrypt( $string, $encrypt_method, $key, 0, $iv );
-            $output = base64_encode($output);
-        } elseif( $action == 'decrypt' ) {
-            $output = openssl_decrypt( base64_decode( $string ), $encrypt_method, $key, 0, $iv );
-        }
-        return $output;
+    public static function sanitize_number_option( $value ) {
+        return (string) absint( $value );
     }
 
     //get current  browser url
     public static function  get_current_url() {
         $http = self::get_protocol();
-        return $http . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+        $uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+        return $http . $host . $uri;
     }
 
     //get current  host
     public static function  get_current_host_name() {
         $http = self::get_protocol();
-        return $http . $_SERVER['SERVER_NAME'];
+        $host = isset( $_SERVER['SERVER_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_NAME'] ) ) : '';
+        return $http . $host;
     }
 
     //get current protocol

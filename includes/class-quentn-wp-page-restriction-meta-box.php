@@ -273,18 +273,18 @@ class Quentn_Wp_Page_Restriction_Meta_Box
         }
 
         //getting and sanitizing metabox values
-        $q_status = sanitize_text_field( wp_unslash( $_POST['quentn_page_access_status'] ) );
+        $q_status = isset( $_POST['quentn_page_access_status'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_access_status'] ) ) : '';
         $q_countdown = ! empty( $_POST['quentn_page_access_countdown'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_access_countdown'] ) ) : false;
-        $q_countdown_type = sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_countdown_type'] ) );
-        $q_hours = ( ! empty( $_POST['quentn_page_restrict_hours'] ) && filter_var( $_POST['quentn_page_restrict_hours'], FILTER_VALIDATE_INT ) ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_hours'] ) ) : 0;
-        $q_minutes = ( ! empty( $_POST['quentn_page_restrict_minutes'] ) && filter_var( $_POST['quentn_page_restrict_minutes'], FILTER_VALIDATE_INT ) ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_minutes'] ) ) : 0;
-        $q_seconds = ( ! empty( $_POST['quentn_page_restrict_seconds'] ) && filter_var( $_POST['quentn_page_restrict_seconds'], FILTER_VALIDATE_INT ) ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_seconds'] ) ) : 0;
-        $access_mode = sanitize_text_field ( wp_unslash( $_POST['access_mode'] ) );
-        $q_absolute_date = sanitize_text_field ( wp_unslash( $_POST['quentn_page_restrict_datepicker'] ) );
+        $q_countdown_type = isset( $_POST['quentn_page_restrict_countdown_type'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_countdown_type'] ) ) : '';
+        $q_hours = isset( $_POST['quentn_page_restrict_hours'] ) ? absint( wp_unslash( $_POST['quentn_page_restrict_hours'] ) ) : 0;
+        $q_minutes = isset( $_POST['quentn_page_restrict_minutes'] ) ? absint( wp_unslash( $_POST['quentn_page_restrict_minutes'] ) ) : 0;
+        $q_seconds = isset( $_POST['quentn_page_restrict_seconds'] ) ? absint( wp_unslash( $_POST['quentn_page_restrict_seconds'] ) ) : 0;
+        $access_mode = isset( $_POST['access_mode'] ) ? sanitize_text_field( wp_unslash( $_POST['access_mode'] ) ) : '';
+        $q_absolute_date = isset( $_POST['quentn_page_restrict_datepicker'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_datepicker'] ) ) : '';
         $q_default_countdown_status = ! empty( $_POST['quentn_default_display_countdown_status'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_default_display_countdown_status'] ) ) : false;
         $q_countdown_stick_on_top = ! empty( $_POST['quentn_countdown_stick_on_top'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_countdown_stick_on_top'] ) ) : false;
-        $q_redirection_type = sanitize_text_field( wp_unslash( $_POST['quentn_page_redirection_type'] ) );
-        $q_redirect_url = sanitize_text_field ( wp_unslash( $_POST['quentn_page_restrict_redirect_url'] ) );
+        $q_redirection_type = isset( $_POST['quentn_page_redirection_type'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_redirection_type'] ) ) : '';
+        $q_redirect_url = isset( $_POST['quentn_page_restrict_redirect_url'] ) ? sanitize_text_field( wp_unslash( $_POST['quentn_page_restrict_redirect_url'] ) ) : '';
         $q_error_message = ( ! empty( $_POST['quentn_page_access_error_message'] ) ) ? wp_kses_post( wp_unslash( $_POST['quentn_page_access_error_message'] ) ) : '';
 
         $quentn_restrict_post_meta = array();

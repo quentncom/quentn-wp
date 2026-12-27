@@ -76,7 +76,7 @@ class Quentn_Wp_Public {
 		 */
 
 
-        wp_register_style( 'quentn.flipclock.css', plugin_dir_url( __FILE__ ) . 'css/flipclock.css' );
+        wp_register_style( 'quentn.flipclock.css', plugin_dir_url( __FILE__ ) . 'css/flipclock.css', array(), $this->version );
         wp_enqueue_style( 'quentn.flipclock.css' );
 
 

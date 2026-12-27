@@ -235,10 +235,9 @@ class Quentn_Wp_Reset_Password {
         $rp_cookie = 'wp-resetpass-' . COOKIEHASH;
 
         //get cookie value
-        if ( isset( $_COOKIE[ $rp_cookie ] ) && 0 < strpos( $_COOKIE[ $rp_cookie ], ':' ) ) {
+        $clean_rp_cookie = isset( $_COOKIE[ $rp_cookie ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $rp_cookie ] ) ) : '';
+        if ( 0 < strpos( $clean_rp_cookie, ':' ) ) {
 
-            // Sanitize the main cookie before splitting it
-            $clean_rp_cookie = sanitize_text_field( wp_unslash( $_COOKIE[ $rp_cookie ] ) );
             list( $rp_login, $rp_key ) = explode( ':', $clean_rp_cookie, 2 );
 
             $vu_cookie_name = 'qntn-wp-resetpass-' . $rp_key;

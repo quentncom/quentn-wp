@@ -1,4 +1,7 @@
 <?php
+
 namespace QuentnWPGuzzleHttp\Exception;
 
-class TooManyRedirectsException extends RequestException {}
+class TooManyRedirectsException extends RequestException
+{
+}

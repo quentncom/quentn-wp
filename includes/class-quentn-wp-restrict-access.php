@@ -234,7 +234,9 @@ class Quentn_Wp_Restrict_Access
                     // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names cannot be prepared using placeholders.
                         $wpdb->prepare( "SELECT fields FROM {$table_qntn_user_data} WHERE email = %s", $valid_email_in_url ) );
 					if ( ! empty( $user_data ) ) {
-						$user_data = unserialize( $user_data[0]->fields );
+						//only arrays of scalar values are stored here, never instantiate objects
+						$user_data = unserialize( $user_data[0]->fields, array( 'allowed_classes' => false ) );
+						$user_data = is_array( $user_data ) ? $user_data : array();
 					}
 				}
 			} elseif ( isset( $quentn_cookie['qntn_user_data'] ) ) { //if not valid email address in the url then get latest data from cookie saved

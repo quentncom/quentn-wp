@@ -35,4 +35,4 @@ You can also select which tags should be removed when a user looses that role.
 
 ## Full User Guide
 
-A full user guide (in German) can be found [here](https://docs.quentn.com/wp-plugin).
+A full user guide (in German) can be found [here](https://help.quentn.com/hc/de/articles/4534869973265).

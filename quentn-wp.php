@@ -14,9 +14,11 @@
  *
  * @wordpress-plugin
  * Plugin Name:       Quentn WP
- * Plugin URI:        https://docs.quentn.com/de/beta-quentn-wordpress-plugin/installieren-und-verbinden
+ * Plugin URI:        https://help.quentn.com/hc/de/articles/4534912784529
  * Description:       This plugin allows you to restrict access to specific pages, create custom access links and create dynamic page countdowns. Optionally, you can connect your Quentn account to your WordPress installation to share contacts and manage access restrictions through Quentn.
- * Version:           1.2.17
+ * Version:           1.2.18
+ * Requires at least: 4.6.0
+ * Requires PHP:      7.2.5
  * Author:            Quentn.com GmbH
  * Author URI:        https://quentn.com/
  * License:           GPL-2.0+
@@ -34,7 +36,7 @@ if ( ! defined( 'WPINC' ) ) {
 
 define( "QUENTN_WP_PLUGIN_DIR", plugin_dir_path( __FILE__ ) );
 define( "QUENTN_WP_PLUGIN_URL", plugin_dir_url(  __FILE__ ) );
-define( 'QUENTN_WP_VERSION', '1.2.17' );
+define( 'QUENTN_WP_VERSION', '1.2.18' );
 define( 'QUENTN_WP_DB_VERSION', '1.1' );
 
 define( "TABLE_QUENTN_RESTRICTIONS", 'qntn_restrictions' );
@@ -57,7 +59,7 @@ define( 'QUENTN_WP_LOGIN_URL_EXPIRED', 3 );
  * The code that runs during plugin activation.
  * This action is documented in includes/class-quentn-wp-activator.php
  */
-function activate_quentn_wp( $is_network_wide ) {
+function quentn_wp_activate( $is_network_wide ) {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-quentn-wp-activator.php';
     $activator = new Quentn_Wp_Activator( $is_network_wide );
     $activator->activate();
@@ -67,15 +69,15 @@ function activate_quentn_wp( $is_network_wide ) {
  * The code that runs during plugin deactivation.
  * This action is documented in includes/class-quentn-wp-deactivator.php
  */
-function deactivate_quentn_wp( $is_network_wide ) {
+function quentn_wp_deactivate( $is_network_wide ) {
 
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-quentn-wp-deactivator.php';
     $deactivator = new Quentn_Wp_Deactivator( $is_network_wide );
     $deactivator->deactivate();
 }
 
-register_activation_hook( __FILE__, 'activate_quentn_wp' );
-register_deactivation_hook( __FILE__, 'deactivate_quentn_wp' );
+register_activation_hook( __FILE__, 'quentn_wp_activate' );
+register_deactivation_hook( __FILE__, 'quentn_wp_deactivate' );
 
 /**
  * The core plugin class that is used to define internationalization,
@@ -92,10 +94,10 @@ require plugin_dir_path( __FILE__ ) . 'includes/class-quentn-wp.php';
  *
  * @since    1.0.0
  */
-function run_quentn_wp() {
+function quentn_wp_run() {
 
 	$plugin = new Quentn_Wp();
 	$plugin->run();
 
 }
-run_quentn_wp();
+quentn_wp_run();

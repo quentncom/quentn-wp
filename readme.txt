@@ -2,9 +2,9 @@
 Contributors: quentn
 Tags: Quentn, countdown, page restriction, email, marketing automation
 Requires at least: 4.6.0
-Tested up to: 7.0
-Stable tag: 1.2.17
-Requires PHP: 5.6.0
+Tested up to: 7.2
+Stable tag: 1.2.18
+Requires PHP: 7.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,8 @@ The Quentn WordPress plugin offers a variety of functions:
 *   **Elementor Integration**  If you are using Elementor Pro, You can send contacts from Elementor forms to your Quentn account. You can apply tags and can easily map Elementor form fields to contact fields in the Quentn.
 *   **LearnDash Integration** You can set default courses for all user roles which will be assigned when user gets that role.
 
-For more info, vist the [Quentn WordPress plugin Documentation](https://docs.quentn.com/de/plugins/beta-quentn-wordpress-plugin).
+For more info, visit the [Quentn WordPress plugin documentation](https://help.quentn.com/hc/de/articles/4534869973265).
+
 == Installation ==
 
 ### INSTALL QUENTN WP FROM WITHIN WORDPRESS
@@ -49,13 +50,28 @@ For more info, vist the [Quentn WordPress plugin Documentation](https://docs.que
 
 == Frequently Asked Questions ==
 
-= A question that someone might have =
+= Do I need a Quentn account? =
 
-An answer to that question.
+Page restrictions, access links and countdowns can be used without connecting a Quentn account. An account is required for everything that exchanges data with Quentn: user role tagging, web tracking, the Elementor Pro form integration and autologin links.
 
-= What about foo bar? =
+= Where can I find the documentation? =
 
-Answer to foo bar dilemma.
+The documentation (in German) is available in the [Quentn help center](https://help.quentn.com/hc/de/articles/4534869973265).
+
+== External services ==
+
+This plugin can connect your website to Quentn, a marketing automation service provided by Quentn.com GmbH. No data is sent to Quentn until an administrator connects a Quentn account or enters Quentn API credentials in the Elementor settings.
+
+**Connecting an account (my.quentn.com).** When an administrator clicks "Connect to Quentn" or "Update Quentn account", the browser is redirected to my.quentn.com. The plugin then exchanges the address of the website and temporary authorization tokens with my.quentn.com and receives the API key and the address of your Quentn system.
+
+**Quentn API (the address of your own Quentn system).** Once connected, the plugin verifies the API key and loads your tags, custom fields and web tracking settings when the related settings are opened. In addition, the following personal data is sent:
+
+* If you enable a user role under "Roles": first name, last name, email address and the selected tags of users with this role, when they are created or when their role changes.
+* If you add the Quentn action to an Elementor Pro form: the mapped form fields, the selected tags and the IP address of the visitor, each time the form is submitted.
+
+**Quentn web tracking.** If you enable web tracking, a tracking script is loaded from your Quentn system in the browser of your visitors and reports page views to Quentn. You can require the consent of the visitor in the settings.
+
+The service is provided by Quentn.com GmbH: [terms of service](https://quentn.com/en/terms-and-conditions), [privacy policy](https://quentn.com/en/privacy-policy).
 
 == Screenshots ==
 
@@ -65,6 +81,15 @@ Answer to foo bar dilemma.
 4. Integration Elementor PRO forms with Quentn
 
 == Changelog ==
+
+= 1.2.18 =
+* Security: Added missing nonce and capability checks to the bulk deletion of page accesses, the removal of the Quentn account, the dismissal of admin notices and the validation of the Elementor API key.
+* Security: Updated the bundled libraries Guzzle (7.19.2) and Mustache (2.14.2) to versions without known vulnerabilities.
+* Security: Stricter validation and escaping of request data in the admin area.
+* Change: The plugin now requires PHP 7.2.5 or higher.
+* Removed an unused copy of moment.js, the version shipped with WordPress is used.
+* Documented the external services used by the plugin.
+* Tested with WordPress 7.2.
 
 = 1.2.17 =
 * Security Fix: Patched an unauthenticated account takeover in the Quentn autologin links (CVE-2026-126719). The link signature did not bind the boundaries between its fields, so a single valid link could be altered to log in as a different user. Thanks to Mohamed Amgad Khater (mamgad) for responsible disclosure!
@@ -204,6 +229,9 @@ Answer to foo bar dilemma.
 * Initial version.
 
 == Upgrade Notice ==
+
+= 1.2.18 - Security Update =
+This release includes the fix for a vulnerability in the Quentn autologin links that can be exploited without logging in (CVE-2026-126719) and further security hardening. Please update immediately. Requires PHP 7.2.5 or higher.
 
 = 1.2.17 - Security Update =
 This release patches a vulnerability in the Quentn autologin links that can be exploited without logging in. Please update immediately to keep your site secure.

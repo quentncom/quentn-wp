@@ -23,7 +23,8 @@ jQuery(document).ready(function () {
         jQuery.ajax({
             url: ajaxurl,
             data: {
-                action: 'quentn_dismiss_cookie_notice'
+                action: 'quentn_dismiss_cookie_notice',
+                nonce: jQuery( this ).data( 'nonce' )
             },
         })
 
@@ -34,7 +35,8 @@ jQuery(document).ready(function () {
         jQuery.ajax({
             url: ajaxurl,
             data: {
-                action: 'quentn_dismiss_member_plugin_notice'
+                action: 'quentn_dismiss_member_plugin_notice',
+                nonce: jQuery( this ).data( 'nonce' )
             },
         })
 

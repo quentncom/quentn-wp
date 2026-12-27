@@ -1,14 +1,22 @@
 {
   "require": {
+    "php": ">=7.2.5",
     "quentn/php-sdk": "1.0.*",
-    "mustache/mustache": "~2.5",
-    "psr/log": "1.0"
+    "guzzlehttp/guzzle": "7.19.2 as 6.5.8",
+    "mustache/mustache": "^2.14.2"
+  },
+  "config": {
+    "platform": {
+      "php": "7.2.5"
+    }
   },
   "autoload": {
     "psr-4": {
       "QuentnWP\\": "",
       "QuentnWP\\Inc\\": "inc"
     },
-    "files": ["vendor/guzzlehttp/guzzle/src/functions_include.php", "vendor/guzzlehttp/promises/src/functions_include.php", "vendor/guzzlehttp/psr7/src/functions_include.php"]
+    "files": [
+      "vendor/guzzlehttp/guzzle/src/functions_include.php"
+    ]
   }
 }

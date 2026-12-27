@@ -160,12 +160,12 @@ class Quentn_Wp_Log {
 		//try to get email from url
 		$emails = [];
 		if ( isset( $_GET["qntn"] ) ) { //if request is from quentn
-			$qntn = json_decode( base64_decode( sanitize_text_field( $_GET["qntn"] ) ), true );
+			$qntn = json_decode( base64_decode( sanitize_text_field( wp_unslash( $_GET["qntn"] ) ) ), true );
 			if ( isset( $qntn['email'] ) && is_email( sanitize_email( $qntn['email'] ) ) ) {
 				$emails[] = sanitize_email( $qntn['email'] );
 			}
 		} elseif ( isset( $_GET["email"] ) ) { //if there is plain email address in url
-			$emails[] = str_replace( " ", "+", sanitize_email( $_GET["email"] ) );
+			$emails[] = str_replace( " ", "+", sanitize_email( wp_unslash( $_GET["email"] ) ) );
 		}
 
 		//get email addresses from email hash

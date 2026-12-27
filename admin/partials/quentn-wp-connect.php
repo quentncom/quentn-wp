@@ -4,30 +4,36 @@ use QuentnWP\Admin\Utility\Helper;
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly.
 }
-session_start();
+if ( ! current_user_can( 'manage_options' ) ) {
+    return;
+}
+if ( PHP_SESSION_NONE === session_status() ) {
+    session_start();
+}
 
-$base_uri = "https://my.quentn.com/public/api/v1/";
-$path = "wp/connect";
-$params = ["redirect_uri" => esc_url( remove_query_arg(  ['quentn_host_connection'], Helper::get_current_url() ) )];
+$quentn_base_uri = "https://my.quentn.com/public/api/v1/";
+$quentn_path = "wp/connect";
+$quentn_params = ["redirect_uri" => esc_url( remove_query_arg(  ['quentn_host_connection'], Helper::get_current_url() ) )];
 
 //if quentn account is removed
 if ( isset( $_GET['update'] ) ) {
-    $action = sanitize_key( $_GET['update'] );
-    if($action == 'remove-quentn-account') {
+    $quentn_action = sanitize_key( $_GET['update'] );
+    if($quentn_action == 'remove-quentn-account') {
+        check_admin_referer( 'quentn_remove_account' );
         delete_option('quentn_app_key' );
         delete_option('quentn_base_url' );
 
         //if elementor pro plugin is enabled, then also delete default quentn elementor api key and url
         if( Helper::is_elementor_plugin_enabled() && Helper::is_elementor_pro_plugin_enabled() ) {
             if ( class_exists( 'Quentn_Wp_Elementor_Integration' ) ) {
-                $elementor_api_key = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_KEY;
-                $elementor_api_url = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_URL;
+                $quentn_elementor_api_key = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_KEY;
+                $quentn_elementor_api_url = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_URL;
 
-                delete_option( $elementor_api_key );
-                delete_option( $elementor_api_url );
+                delete_option( $quentn_elementor_api_key );
+                delete_option( $quentn_elementor_api_url );
             }
         }
-        wp_safe_redirect( esc_url_raw( add_query_arg( ['update' => 'quentn-account-removed' ] ) ) );
+        wp_safe_redirect( esc_url_raw( add_query_arg( ['update' => 'quentn-account-removed' ], remove_query_arg( '_wpnonce' ) ) ) );
         exit;
     }
 }
@@ -49,46 +55,46 @@ if ( isset( $_GET['update'] ) ) {
                 ?>
             </p>
           </div>
-          <a href="<?php echo esc_url( $base_uri . $path . '?' . http_build_query( $params ) ); ?>" class="btn btn-primary" role="button"><?php esc_html_e( 'Update Quentn account', 'quentn-wp' ); ?></a>
-          <a href="<?php echo esc_url( Helper::get_current_url() . '&update=remove-quentn-account' ); ?>" class="btn btn-danger" role="button"><?php esc_html_e( 'Remove Quentn account', 'quentn-wp' ); ?></a>
+          <a href="<?php echo esc_url( $quentn_base_uri . $quentn_path . '?' . http_build_query( $quentn_params ) ); ?>" class="btn btn-primary" role="button"><?php esc_html_e( 'Update Quentn account', 'quentn-wp' ); ?></a>
+          <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=quentn-dashboard&tab=quentn_host_connection&update=remove-quentn-account' ), 'quentn_remove_account' ) ); ?>" class="btn btn-danger" role="button"><?php esc_html_e( 'Remove Quentn account', 'quentn-wp' ); ?></a>
         </div>
     <?php } else { ?>
         <div class="text-center">
-        <a href="<?php echo esc_url( $base_uri . $path . '?' . http_build_query( $params ) ); ?>" class="btn btn-primary" role="button"><?php esc_html_e( 'Connect to Quentn', 'quentn-wp' ); ?></a>
+        <a href="<?php echo esc_url( $quentn_base_uri . $quentn_path . '?' . http_build_query( $quentn_params ) ); ?>" class="btn btn-primary" role="button"><?php esc_html_e( 'Connect to Quentn', 'quentn-wp' ); ?></a>
         </div>
     <?php } ?>
 
 </div>
 <?php
 if ( ! empty( $_GET['token'] ) ) {
-    $site_url = wp_parse_url( get_home_url() );
+    $quentn_site_url = wp_parse_url( get_home_url() );
 
-    $site_path = ( isset( $site_url['path'] ) ? $site_url['path'] : '' );
-    $path = "wp/request";
-    $params = array(
+    $quentn_site_path = ( isset( $quentn_site_url['path'] ) ? $quentn_site_url['path'] : '' );
+    $quentn_path = "wp/request";
+    $quentn_params = array(
         'redirect_uri'  => esc_url( remove_query_arg( 'token', Helper::get_current_url() ) ),
-        'token'         => sanitize_text_field( $_GET['token'] ),
+        'token'         => sanitize_text_field( wp_unslash( $_GET['token'] ) ),
     );
 
     //if wp is installed within a sub folder then we will add name of the installed folders in path e.g http://example/com/wordpress/site1
-    if ( $site_path != '' && strcmp( $site_path, '/' ) !== 0) {
-        $params['path'] = $site_path;
+    if ( $quentn_site_path != '' && strcmp( $quentn_site_path, '/' ) !== 0) {
+        $quentn_params['path'] = $quentn_site_path;
     }
 
 
     try {
         //send post call to quentn to get client id and client secret
-        $response = $this->api_handler->get_oauth_client()->call( $path, "POST", $params );
+        $quentn_response = $this->api_handler->get_oauth_client()->call( $quentn_path, "POST", $quentn_params );
 
-        if( isset( $response['data']['client_id'] ) && isset( $response['data']['client_secret'] ) ) {
-            $client_id = $response['data']['client_id'];
-            $client_secret = $response['data']['client_secret'];
+        if( isset( $quentn_response['data']['client_id'] ) && isset( $quentn_response['data']['client_secret'] ) ) {
+            $quentn_client_id = $quentn_response['data']['client_id'];
+            $quentn_client_secret = $quentn_response['data']['client_secret'];
 
-            update_option( 'quentn_client_id', $client_id );
-            update_option( 'quentn_client_secret', $client_secret );
+            update_option( 'quentn_client_id', $quentn_client_id );
+            update_option( 'quentn_client_secret', $quentn_client_secret );
 
             $this->api_handler->get_oauth_client()->oauth()->setApp( array(
-                'client_id'    => $client_id,
+                'client_id'    => $quentn_client_id,
                 'redirect_uri' => esc_url( remove_query_arg(  ['token', 'update'], Helper::get_current_url() ) ), //remove arg token from current url
             ) );
             //oauth call with client id and client secret
@@ -118,16 +124,17 @@ if( isset( $_GET['state'] ) ) {
         //if elementor pro plugin is enabled, then update default quentn elementor api key and url
         if( defined('ELEMENTOR_VERSION' ) && defined('ELEMENTOR_PRO_VERSION' )  && ELEMENTOR_VERSION >= '2.0.0' ) {
             if ( class_exists( 'Quentn_Wp_Elementor_Integration' ) ) {
-                $elementor_api_key = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_KEY;
-                $elementor_api_url = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_URL;
+                $quentn_elementor_api_key = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_KEY;
+                $quentn_elementor_api_url = 'elementor_'. Quentn_Wp_Elementor_Integration::OPTION_NAME_API_URL;
 
-                update_option( $elementor_api_key, $this->api_handler->get_oauth_client()->getApiKey() );
-                update_option( $elementor_api_url, $this->api_handler->get_oauth_client()->getBaseUrl() );
+                update_option( $quentn_elementor_api_key, $this->api_handler->get_oauth_client()->getApiKey() );
+                update_option( $quentn_elementor_api_url, $this->api_handler->get_oauth_client()->getBaseUrl() );
 	            update_option( 'quentn_elementor_api_data_auto_update_flag', true);
             }
         }
         delete_option( 'quentn_client_id');
         delete_option( 'quentn_client_secret');
         wp_safe_redirect( esc_url_raw(add_query_arg(['update' => 'qntn-account-connected' ])) );
+        exit;
     }
 }

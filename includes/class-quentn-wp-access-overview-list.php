@@ -113,7 +113,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
      */
     function column_cb( $item ) {
         return sprintf(
-            '<input type="checkbox" name="quentn-bulk-delete-access[]" value="%s" /><input type="hidden" name="page_id" value="%d" />', $item['page_id']."|".$item["email"], $item['page_id']
+            '<input type="checkbox" name="quentn-bulk-delete-access[]" value="%s" /><input type="hidden" name="page_id" value="%d" />', esc_attr( $item['page_id'] . '|' . $item['email'] ), $item['page_id']
         );
     }
 
@@ -131,6 +131,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         $page_id = absint( $item['page_id'] );
         switch ($column_name) {
             case 'email':
+                return esc_html( $item['email'] );
                 //case 'created_at_user_readable':
             case 'valid_until':
             case 'email_hash':
@@ -150,7 +151,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
                 }
 
             case 'delete-access':
-                return  sprintf( '<a href="?page=%s&action=%s&page_id=%s&email=%s&_wpnonce=%s" onclick="return confirm(\'%s\')" >%s</a>', esc_attr( $_REQUEST['page'] ), 'qntn-delete', $page_id, trim( $item['email'] ), $delete_nonce, __( "Are you sure you want to delete?", 'quentn-wp' ),  __( "Delete", 'quentn-wp' ) );
+                return  sprintf( '<a href="?page=%s&action=%s&page_id=%s&email=%s&_wpnonce=%s" onclick="return confirm(\'%s\')" >%s</a>', 'quentn-page-access-overview', 'qntn-delete', $page_id, rawurlencode( trim( $item['email'] ) ), $delete_nonce, esc_js( __( "Are you sure you want to delete?", 'quentn-wp' ) ), esc_html__( "Delete", 'quentn-wp' ) );
             case 'view_access':
                 // Sanitize AND unslash the ID (absint is better than sanitize_text_field for IDs)
                 $page_id = isset( $_GET['page_id'] ) ? absint( wp_unslash( $_GET['page_id'] ) ) : 0;
@@ -179,7 +180,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
     public function column_page_id( $item ) {
         $delete_nonce = wp_create_nonce( 'qntn_delete_access' );
         $action = array(
-            'qntn-delete' => sprintf( '<a href="?page=%s&action=%s&page_id=%s&email=%s&_wpnonce=%s">%s</a>', esc_attr( $_REQUEST['page'] ), 'qntn-delete', absint( $item['page_id'] ), trim( $item['email'] ), $delete_nonce, __("Delete", 'quentn-wp') ),
+            'qntn-delete' => sprintf( '<a href="?page=%s&action=%s&page_id=%s&email=%s&_wpnonce=%s">%s</a>', 'quentn-page-access-overview', 'qntn-delete', absint( $item['page_id'] ), rawurlencode( trim( $item['email'] ) ), $delete_nonce, esc_html__( "Delete", 'quentn-wp' ) ),
         );
         return $item['page_id']. $this->row_actions( $action );
     }
@@ -222,7 +223,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
      *
      * @return mixed
      */
-    public function get_quentn_restrictions( $per_page = 20, $page_number = 1, $page_id ) {
+    public function get_quentn_restrictions( $per_page = 20, $page_number = 1, $page_id = 0 ) {
         global $wpdb;
 
         $table_name = $wpdb->prefix . TABLE_QUENTN_RESTRICTIONS;
@@ -231,7 +232,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         $sql = $wpdb->prepare( "SELECT * FROM {$table_name} WHERE page_id = %d", $page_id );
 
         if (!empty($_REQUEST['s'])) {
-            $search = '%' . $wpdb->esc_like($_REQUEST['s']) . '%';
+            $search = '%' . $wpdb->esc_like( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) . '%';
             $sql .= $wpdb->prepare(" AND email LIKE %s", $search);
         }
 
@@ -324,7 +325,7 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         $sql = $wpdb->prepare( "SELECT COUNT(*) FROM {$table_name} WHERE page_id = %d", $page_id );
 
         if (!empty($_REQUEST['s'])) {
-            $search = '%' . $wpdb->esc_like($_REQUEST['s']) . '%';
+            $search = '%' . $wpdb->esc_like( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) . '%';
             $sql .= $wpdb->prepare(" AND email LIKE %s", $search);
         }
 
@@ -383,14 +384,11 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         //process single delete access record
         if ( 'qntn-delete' === $this->current_action() ) {
             // In our file that handles the request, verify the nonce.
-            $nonce = esc_attr( $_REQUEST['_wpnonce'] );
+            check_admin_referer( 'qntn_delete_access' );
+            $this->check_capability();
 
-            if ( ! wp_verify_nonce( $nonce, 'qntn_delete_access' ) ) {
-                die( 'Nope! Security check failed' );
-            }
-
-            $page_id = sanitize_text_field( $_GET['page_id'] );
-            $email = str_replace(" ", "+", $_GET['email'] );
+            $page_id = isset( $_GET['page_id'] ) ? absint( wp_unslash( $_GET['page_id'] ) ) : 0;
+            $email = isset( $_GET['email'] ) ? str_replace( " ", "+", sanitize_text_field( wp_unslash( $_GET['email'] ) ) ) : '';
             global $wpdb;
             $num_records_deleted = $wpdb->delete( $wpdb->prefix . TABLE_QUENTN_RESTRICTIONS, array( 'page_id' => $page_id, 'email' => $email ), array( '%d', '%s' ) );
             if ( $num_records_deleted ) {
@@ -406,10 +404,13 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         if ( ( isset( $_REQUEST['action'] ) && $_REQUEST['action'] == 'quentn-bulk-delete-access' )
             || ( isset( $_REQUEST['action2'] ) && $_REQUEST['action2'] == 'quentn-bulk-delete-access' )
         ) {
+            // Nonce field is printed by WP_List_Table::display_tablenav().
+            check_admin_referer( 'bulk-' . $this->_args['plural'] );
+            $this->check_capability();
 
             global $wpdb;
 
-            $delete_restrict_pages_ids = array_values( array_map( 'sanitize_text_field', (array) wp_unslash( $_REQUEST['quentn-bulk-delete-access'] ) ) );
+            $delete_restrict_pages_ids = isset( $_REQUEST['quentn-bulk-delete-access'] ) ? array_values( array_map( 'sanitize_text_field', (array) wp_unslash( $_REQUEST['quentn-bulk-delete-access'] ) ) ) : array();
 
             if( ! empty( $delete_restrict_pages_ids ) ) {
                 //delete multiple accesses
@@ -436,10 +437,9 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
         if( isset( $_GET['update'] ) and $_GET['update'] == 'quentn-direct-access-add' ) {
 
             global $wpdb;
-            if ( ! wp_verify_nonce($_REQUEST['qntn_direct_access_submit_nonce'] , 'qntn_direct_access_nonce' ) ) {
-                die( 'Nope! Security check failed' );
-            }
-            $email = sanitize_email( $_REQUEST['email_direct_access'] );
+            check_admin_referer( 'qntn_direct_access_nonce', 'qntn_direct_access_submit_nonce' );
+            $this->check_capability();
+            $email = isset( $_REQUEST['email_direct_access'] ) ? sanitize_email( wp_unslash( $_REQUEST['email_direct_access'] ) ) : '';
             //if email is not valid, then display error message and redirect
             if ( ! is_email( $email ) ) {
                 wp_safe_redirect( esc_url_raw( add_query_arg( array( 'page_id' => $this->page_id, 'update' => 'quentn-direct-access-email-invalid' ) ) ) );
@@ -455,6 +455,19 @@ class Quentn_Wp_Access_Overview extends \WP_List_Table {
                 wp_safe_redirect( esc_url_raw( remove_query_arg( array( 'qntn_direct_access_submit_nonce', 'email_direct_access' ), esc_url_raw( add_query_arg( array( 'update' => 'quentn-direct-access-add-failed' ) ) ) ) ) );
                 exit;
             }
+        }
+    }
+
+    /**
+     * Stop if the current user is not allowed to manage access restrictions
+     *
+     * @since  1.2.18
+     * @access private
+     * @return void
+     */
+    private function check_capability() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Sorry, you are not allowed to do this.', 'quentn-wp' ), 403 );
         }
     }
 
@@ -526,9 +539,11 @@ function quentn_show_data_access_overview_list() {
     //if someone try to access page without page id, then redirect to list of all restricted pages
     if( ! isset($_REQUEST['page_id'] ) ) {
         wp_safe_redirect( admin_url( 'admin.php?page=quentn-access-pages-restrictions' ) );
+        exit;
     }
 
-    $qntn_list_table = new Quentn_Wp_Access_Overview( sanitize_text_field( $_REQUEST['page_id'] ) );
+    $page_id = absint( wp_unslash( $_REQUEST['page_id'] ) );
+    $qntn_list_table = new Quentn_Wp_Access_Overview( $page_id );
 
     // Get current screen
     $screen = get_current_screen();
@@ -548,7 +563,6 @@ function quentn_show_data_access_overview_list() {
 
     <h3>
         <?php
-        $page_id = isset( $_REQUEST['page_id'] ) ? absint( wp_unslash( $_REQUEST['page_id'] ) ) : 0;
         printf(
         /* translators: %s: the title of the WordPress page */
             esc_attr__( 'Access Overview For Page %s', 'quentn-wp' ),
@@ -560,7 +574,7 @@ function quentn_show_data_access_overview_list() {
     <form method="get">
         <?php  $qntn_list_table->search_box(__('Search Email', 'quentn-wp' ), "search_email_id");  ?>
         <input name='page' value="quentn-page-access-overview" type="hidden">
-        <input name='page_id' value="<?php echo esc_attr( sanitize_text_field( $_REQUEST['page_id'] ) ) ?>" type="hidden">
+        <input name='page_id' value="<?php echo esc_attr( $page_id ) ?>" type="hidden">
         <?php  $qntn_list_table->display(); ?>
     </form>
     <div id='qntn-add-access' style='display:none;'>
@@ -570,8 +584,8 @@ function quentn_show_data_access_overview_list() {
                 <tr>
                     <td><?php esc_html_e('Email', 'quentn-wp' ) ?></td>
                     <td><input required type="email"  name='email_direct_access' id='email_direct_access' size='25'>
-                        <input name='page' type="hidden" value="<?php echo esc_html( sanitize_text_field( $_REQUEST['page'] ) ) ?>">
-                        <input name='page_id' type="hidden" value="<?php echo esc_html( sanitize_text_field( $_REQUEST['page_id'] ) ) ?>">
+                        <input name='page' type="hidden" value="quentn-page-access-overview">
+                        <input name='page_id' type="hidden" value="<?php echo esc_attr( $page_id ) ?>">
                         <input name='update' type="hidden" value="quentn-direct-access-add">
                         <?php wp_nonce_field( 'qntn_direct_access_nonce', 'qntn_direct_access_submit_nonce' ); ?>
                     </td>

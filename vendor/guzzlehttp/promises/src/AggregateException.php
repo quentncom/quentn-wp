@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace QuentnWPGuzzleHttp\Promise;
 
 /**
@@ -6,7 +9,7 @@ namespace QuentnWPGuzzleHttp\Promise;
  */
 class AggregateException extends RejectionException
 {
-    public function __construct($msg, array $reasons)
+    public function __construct(string $msg, array $reasons)
     {
         parent::__construct(
             $reasons,

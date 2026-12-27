@@ -11,5 +11,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-quentn-wp-uninstall.php';
 
-$uninstall_handler = new Quentn_Wp_Uninstall();
-$uninstall_handler->quentn_uninstall();
+$quentn_uninstall_handler = new Quentn_Wp_Uninstall();
+$quentn_uninstall_handler->quentn_uninstall();

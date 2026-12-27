@@ -38,11 +38,13 @@ class Quentn_Wp_Web_Tracking
         $settings = array(
             array(
                 'option_group' => 'web_tracking_options_group',
-                'option_name'  => 'quentn_web_tracking_enabled'
+                'option_name'  => 'quentn_web_tracking_enabled',
+                'callback'     => array( Helper::class, 'sanitize_checkbox_option' )
             ),
             array(
                 'option_group' => 'web_tracking_options_group',
-                'option_name'  => 'quentn_web_tracking_consent_method'
+                'option_name'  => 'quentn_web_tracking_consent_method',
+                'callback'     => 'sanitize_text_field'
             )
         );
 

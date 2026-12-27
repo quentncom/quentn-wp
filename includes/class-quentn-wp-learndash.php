@@ -66,7 +66,8 @@ class Quentn_Wp_Learndash
         //set values for register_setting
         $setting = array(
             'option_group' => 'quentn_learndash_options_group',
-            'option_name'  => 'quentn_learndash_courses_settings_for_user_roles'
+            'option_name'  => 'quentn_learndash_courses_settings_for_user_roles',
+            'callback'     => array( '\QuentnWP\Admin\Utility\Helper', 'sanitize_array_option' )
         );
 
         //add values for settings api, add_settings_section

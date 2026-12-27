@@ -110,25 +110,25 @@ class Quentn_Wp_Admin {
             'admin_page_quentn-page-access-overview',
         ) ) )  {
             //add quentn bootstrap
-            wp_enqueue_style(  'quentn.bootstrap.css', plugin_dir_url( __FILE__ ). 'css/bootstrap-qntn.css' );
+            wp_enqueue_style(  'quentn.bootstrap.css', plugin_dir_url( __FILE__ ). 'css/bootstrap-qntn.css', array(), $this->version );
 
             //add fontawesome cdn
             wp_enqueue_style(  'quentn.fontawesome.css', plugin_dir_url( __FILE__ ). 'css/fontawesome-5.7.0.css', array(), '5.7.0' );
 
             //add tempusdominus-bootstrap-4
-            wp_enqueue_style( 'quentn.empusdominus-bootstrap-4.min', plugin_dir_url( __FILE__ ) . 'css/tempusdominus-bootstrap-4.css' );
+            wp_enqueue_style( 'quentn.empusdominus-bootstrap-4.min', plugin_dir_url( __FILE__ ) . 'css/tempusdominus-bootstrap-4.css', array(), $this->version );
 
             //add touchspin bootstrap css
-            wp_enqueue_style( 'quentn.jquery.bootstrap-touchspin.css', plugin_dir_url( __FILE__ ) . 'css/jquery.bootstrap-touchspin.css' );
+            wp_enqueue_style( 'quentn.jquery.bootstrap-touchspin.css', plugin_dir_url( __FILE__ ) . 'css/jquery.bootstrap-touchspin.css', array(), $this->version );
 
             //add jquery ui style
-            wp_enqueue_style(  'quentn.jquery.ui.min.css', plugin_dir_url( __FILE__ ) . 'css/jquery-ui.min.css' );
+            wp_enqueue_style(  'quentn.jquery.ui.min.css', plugin_dir_url( __FILE__ ) . 'css/jquery-ui.min.css', array(), $this->version );
 
             //add select2 style to select quentn tags for new users
-            wp_enqueue_style( 'quentn.select2.min.css', plugin_dir_url( __FILE__ ) . 'css/select2.min.css' );
+            wp_enqueue_style( 'quentn.select2.min.css', plugin_dir_url( __FILE__ ) . 'css/select2.min.css', array(), $this->version );
 
             //add custom style
-            wp_enqueue_style( 'quentn.admin.style.css', plugin_dir_url( __FILE__ ) . 'css/admin-style.css' );
+            wp_enqueue_style( 'quentn.admin.style.css', plugin_dir_url( __FILE__ ) . 'css/admin-style.css', array(), $this->version );
         }
     }
 
@@ -172,18 +172,18 @@ class Quentn_Wp_Admin {
         ) ) )  {
 
             // Popper (depends on jQuery)
-            wp_register_script( 'quentn.popper.min.js', plugin_dir_url( __FILE__ ) . 'js/popper.min.js', array('jquery'), '' );
+            wp_register_script( 'quentn.popper.min.js', plugin_dir_url( __FILE__ ) . 'js/popper.min.js', array('jquery'), $this->version, false );
             wp_enqueue_script( 'quentn.popper.min.js' );
 
             // Bootstrap (depends on jQuery and Popper)
-            wp_register_script( 'quentn.bootstrap.js', plugin_dir_url( __FILE__ ) . 'js/bootstrap.min.js', array('jquery', 'quentn.popper.min.js'), '4.4.1' );
+            wp_register_script( 'quentn.bootstrap.js', plugin_dir_url( __FILE__ ) . 'js/bootstrap.min.js', array('jquery', 'quentn.popper.min.js'), '4.4.1', false );
             wp_enqueue_script( 'quentn.bootstrap.js' );
 
             // Built-in Moment
             wp_enqueue_script( 'moment' );
 
             // Tempus Dominus Datetimepicker (depends on jQuery, Moment, and Bootstrap)
-            wp_register_script( 'quentn.tempusdominus-bootstrap-4.min', plugin_dir_url( __FILE__ ) . 'js/tempusdominus-bootstrap-4.min.js', array('jquery', 'moment', 'quentn.bootstrap.js'), '4.4.1' );
+            wp_register_script( 'quentn.tempusdominus-bootstrap-4.min', plugin_dir_url( __FILE__ ) . 'js/tempusdominus-bootstrap-4.min.js', array('jquery', 'moment', 'quentn.bootstrap.js'), '4.4.1', false );
             wp_enqueue_script( 'quentn.tempusdominus-bootstrap-4.min' );
 
             // Select2 script to select quentn tags for new users
@@ -191,11 +191,11 @@ class Quentn_Wp_Admin {
             wp_enqueue_script( 'quentn.select2.js' );
 
             //  Touchspin script file
-            wp_register_script( 'quentn.jquery.bootstrap-touchspin.js', plugin_dir_url( __FILE__ ) . 'js/jquery.bootstrap-touchspin.js', array( 'jquery' ), '', true );
+            wp_register_script( 'quentn.jquery.bootstrap-touchspin.js', plugin_dir_url( __FILE__ ) . 'js/jquery.bootstrap-touchspin.js', array( 'jquery' ), $this->version, true );
             wp_enqueue_script( 'quentn.jquery.bootstrap-touchspin.js' );
 
             // Custom script file (depends on Tempus Dominus so the datetimepicker loads first!)
-            wp_register_script('quentn.admin.custom.js', plugin_dir_url( __FILE__ ) . 'js/main.js', array( 'jquery', 'quentn.tempusdominus-bootstrap-4.min' ), '4.4.1' );
+            wp_register_script('quentn.admin.custom.js', plugin_dir_url( __FILE__ ) . 'js/main.js', array( 'jquery', 'quentn.tempusdominus-bootstrap-4.min' ), $this->version, false );
             wp_enqueue_script( 'quentn.admin.custom.js' );
 
             // Localize the script with new data
@@ -390,23 +390,28 @@ class Quentn_Wp_Admin {
         $settings = array(
             array(
                 'option_group' => 'quentn_tags_options_group',
-                'option_name'  => 'quentn_tags_wp_user'
+                'option_name'  => 'quentn_tags_wp_user',
+                'callback'     => array( Helper::class, 'sanitize_array_option' )
             ),
             array(
                 'option_group' => 'quentn_tags_options_group',
-                'option_name'  => 'quentn_add_remove_wp_user_from_host'
+                'option_name'  => 'quentn_add_remove_wp_user_from_host',
+                'callback'     => array( Helper::class, 'sanitize_array_option' )
             ),
             array(
                 'option_group' => 'quentn_miscellaneous_options_group',
-                'option_name'  => 'quentn_auto_login_url'
+                'option_name'  => 'quentn_auto_login_url',
+                'callback'     => 'sanitize_text_field'
             ),
             array(
                 'option_group' => 'quentn_miscellaneous_options_group',
-                'option_name'  => 'quentn_add_log'
+                'option_name'  => 'quentn_add_log',
+                'callback'     => array( Helper::class, 'sanitize_checkbox_option' )
             ),
             array(
                 'option_group' => 'quentn_miscellaneous_options_group',
-                'option_name'  => 'quentn_log_expire_days'
+                'option_name'  => 'quentn_log_expire_days',
+                'callback'     => array( Helper::class, 'sanitize_number_option' )
             ),
         );
 
@@ -539,7 +544,7 @@ class Quentn_Wp_Admin {
             'plugins.php',
         ) ) )  {
             ?>
-            <div class="notice notice-warning quentn-cookie-notice is-dismissible">
+            <div class="notice notice-warning quentn-cookie-notice is-dismissible" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quentn_dismiss_notice' ) ); ?>">
                 <p>
                     <?php
                     printf(
@@ -599,7 +604,7 @@ class Quentn_Wp_Admin {
             'plugins.php',
         ) ) )  {
             ?>
-            <div class="notice notice-warning quentn-member-plugin-notice is-dismissible">
+            <div class="notice notice-warning quentn-member-plugin-notice is-dismissible" data-nonce="<?php echo esc_attr( wp_create_nonce( 'quentn_dismiss_notice' ) ); ?>">
                 <p>
                     <?php
                     printf(
@@ -623,7 +628,12 @@ class Quentn_Wp_Admin {
      * @return void
      */
     public function cookie_plugin_notice_dismiss_handler() {
-        update_option( 'quentn_cookie_notice_dismiss', true);
+        check_ajax_referer( 'quentn_dismiss_notice', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( null, 403 );
+        }
+        update_option( 'quentn_cookie_notice_dismiss', true );
+        wp_send_json_success();
     }
 
     /**
@@ -634,7 +644,12 @@ class Quentn_Wp_Admin {
      * @return void
      */
     public function member_plugin_notice_dismiss_ajax_handler() {
-        update_option( 'quentn_member_plugin_notice_dismiss', true);
+        check_ajax_referer( 'quentn_dismiss_notice', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( null, 403 );
+        }
+        update_option( 'quentn_member_plugin_notice_dismiss', true );
+        wp_send_json_success();
     }
 
 

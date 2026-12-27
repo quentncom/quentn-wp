@@ -4,20 +4,25 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInita605f666563ac9933041231244daec68
+class ComposerStaticInit3ae10eb33061409b5497ea39402a3afa
 {
     public static $files = array (
+        '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
+        'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
         '9489e01daf1c4fea15191b1fa66ae1d5' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
-        '42f29e5b17a2fb90587482aa5dc87da1' => __DIR__ . '/..' . '/guzzlehttp/promises/src/functions_include.php',
-        '174f0c49b6b88969abdb283fd27db628' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/functions_include.php',
     );
 
     public static $prefixLengthsPsr4 = array (
-        'Q' => 
+        'S' =>
+        array (
+            'Symfony\\Polyfill\\Php80\\' => 23,
+        ),
+        'Q' =>
         array (
             'Quentn\\' => 7,
             'QuentnWP\\Psr\\Http\\Message\\' => 26,
+            'QuentnWP\\Psr\\Http\\Client\\' => 25,
             'QuentnWP\\Inc\\' => 13,
             'QuentnWP\\' => 9,
             'QuentnWPGuzzleHttp\\Psr7\\' => 24,
@@ -27,47 +32,49 @@ class ComposerStaticInita605f666563ac9933041231244daec68
     );
 
     public static $prefixDirsPsr4 = array (
-        'Quentn\\' => 
+        'Symfony\\Polyfill\\Php80\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
+        ),
+        'Quentn\\' =>
         array (
             0 => __DIR__ . '/..' . '/quentn/php-sdk/src',
         ),
-        'QuentnWP\\Psr\\Http\\Message\\' => 
+        'QuentnWP\\Psr\\Http\\Message\\' =>
         array (
-            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/http-factory/src',
+            1 => __DIR__ . '/..' . '/psr/http-message/src',
         ),
-        'QuentnWP\\Inc\\' => 
+        'QuentnWP\\Psr\\Http\\Client\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/http-client/src',
+        ),
+        'QuentnWP\\Inc\\' =>
         array (
             0 => __DIR__ . '/../..' . '/inc',
         ),
-        'QuentnWP\\' => 
+        'QuentnWP\\' =>
         array (
             0 => __DIR__ . '/../..' . '/',
         ),
-        'QuentnWPGuzzleHttp\\Psr7\\' => 
+        'QuentnWPGuzzleHttp\\Psr7\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/psr7/src',
         ),
-        'QuentnWPGuzzleHttp\\Promise\\' => 
+        'QuentnWPGuzzleHttp\\Promise\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/promises/src',
         ),
-        'QuentnWPGuzzleHttp\\' => 
+        'QuentnWPGuzzleHttp\\' =>
         array (
             0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
     );
 
     public static $prefixesPsr0 = array (
-        'Q' => 
+        'M' =>
         array (
-            'QuentnWP\\Psr\\Log\\' => 
-            array (
-                0 => __DIR__ . '/..' . '/psr/log',
-            ),
-        ),
-        'M' => 
-        array (
-            'Mustache' => 
+            'Mustache' =>
             array (
                 0 => __DIR__ . '/..' . '/mustache/mustache/src',
             ),
@@ -75,16 +82,21 @@ class ComposerStaticInita605f666563ac9933041231244daec68
     );
 
     public static $classMap = array (
+        'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'PhpToken' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/PhpToken.php',
+        'Stringable' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Stringable.php',
+        'UnhandledMatchError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/UnhandledMatchError.php',
+        'ValueError' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/ValueError.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInita605f666563ac9933041231244daec68::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInita605f666563ac9933041231244daec68::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInita605f666563ac9933041231244daec68::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInita605f666563ac9933041231244daec68::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit3ae10eb33061409b5497ea39402a3afa::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit3ae10eb33061409b5497ea39402a3afa::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInit3ae10eb33061409b5497ea39402a3afa::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInit3ae10eb33061409b5497ea39402a3afa::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -573,6 +573,9 @@ class Quentn_Wp_Elementor_Integration extends Integration_Base {
 
     public function ajax_validate_api_token() {
         check_ajax_referer( self::OPTION_NAME_API_KEY, '_nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( null, 403 );
+        }
         if ( ! isset( $_POST['api_key'] ) || ! isset( $_POST['api_url'] ) ) {
             wp_send_json_error();
         }

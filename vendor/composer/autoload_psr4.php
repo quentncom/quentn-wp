@@ -6,8 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Symfony\\Polyfill\\Php80\\' => array($vendorDir . '/symfony/polyfill-php80'),
     'Quentn\\' => array($vendorDir . '/quentn/php-sdk/src'),
-    'QuentnWP\\Psr\\Http\\Message\\' => array($vendorDir . '/psr/http-message/src'),
+    'QuentnWP\\Psr\\Http\\Message\\' => array($vendorDir . '/psr/http-factory/src', $vendorDir . '/psr/http-message/src'),
+    'QuentnWP\\Psr\\Http\\Client\\' => array($vendorDir . '/psr/http-client/src'),
     'QuentnWP\\Inc\\' => array($baseDir . '/inc'),
     'QuentnWP\\' => array($baseDir . '/'),
     'QuentnWPGuzzleHttp\\Psr7\\' => array($vendorDir . '/guzzlehttp/psr7/src'),
