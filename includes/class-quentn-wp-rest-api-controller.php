@@ -875,7 +875,7 @@ class Quentn_Wp_Rest_Api
     public function quentn_get_page_access( $request ) {
         $request_body = json_decode( $request->get_body(), true );
         $request_body_data = json_decode( base64_decode( $request_body['data'] ), true );
-        $request_data = $request_body_data['data'];
+        $request_data = ( isset( $request_body_data['data'] ) && is_array( $request_body_data['data'] ) ) ? $request_body_data['data'] : array();
         $page_id = $request->get_param('pid');
 
         global $wpdb;
@@ -883,10 +883,10 @@ class Quentn_Wp_Rest_Api
 
         // Validation against allowed values
         $allowed_order_by = ['email', 'email_hash', 'created_at'];
-        $order_by = in_array($request_data['order_by'], $allowed_order_by) ? $request_data['order_by'] : 'created_at';
+        $order_by = ( isset( $request_data['order_by'] ) && in_array( $request_data['order_by'], $allowed_order_by, true ) ) ? $request_data['order_by'] : 'created_at';
 
         $allowed_sorts = ['asc', 'desc'];
-        $sort_by = in_array(strtolower($request_data['sort']), $allowed_sorts) ? $request_data['sort'] : 'desc';
+        $sort_by = ( isset( $request_data['sort'] ) && is_string( $request_data['sort'] ) && in_array( strtolower( $request_data['sort'] ), $allowed_sorts, true ) ) ? $request_data['sort'] : 'desc';
 
         $limit = isset($request_data['limit']) ? intval($request_data['limit']) : 50;
         $offset = isset($request_data['offset']) ? intval($request_data['offset']) : 0;
@@ -950,7 +950,7 @@ class Quentn_Wp_Rest_Api
             'page_title' => get_the_title( $page_id ),
             'page_public_url' => get_page_link( $page_id ),
         ];
-        $response['restriction_enabled'] = boolval( $restricted_data['status'] );
+        $response['restriction_enabled'] = ! empty( $restricted_data['status'] );
         if ( ! empty( $restricted_data ) ) {
             $response['restriction_type'] = ! empty( $restricted_data['countdown'] ) ? 'countdown' : 'access';
             $response['countdown_type'] = $restricted_data['countdown_type'];

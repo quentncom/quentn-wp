@@ -3,7 +3,7 @@ Contributors: quentn
 Tags: Quentn, countdown, page restriction, email, marketing automation
 Requires at least: 4.6.0
 Tested up to: 7.2
-Stable tag: 1.2.18
+Stable tag: 1.2.19
 Requires PHP: 7.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -81,6 +81,14 @@ The service is provided by Quentn.com GmbH: [terms of service](https://quentn.co
 4. Integration Elementor PRO forms with Quentn
 
 == Changelog ==
+
+= 1.2.19 =
+* Security: Updated the bundled JavaScript libraries Select2 (4.2.0) and js-cookie (3.0.8) to versions without known vulnerabilities.
+* Security: Placeholder values in page content are now escaped in every notation, including {{{name}}} and {{&name}}.
+* Fix: Pages containing text that looks like a template, e.g. a code sample with {{#if}}, caused a fatal error.
+* Fix: The REST endpoints for page access and page restriction settings failed if optional values were missing or the page was not restricted.
+* Fix: Wrong characters in the messages of the tag selection.
+* Updated Bootstrap (4.6.2) and Popper (1.16.1), removed the unused jQuery Timepicker Addon.
 
 = 1.2.18 =
 * Security: Added missing nonce and capability checks to the bulk deletion of page accesses, the removal of the Quentn account, the dismissal of admin notices and the validation of the Elementor API key.
@@ -229,6 +237,9 @@ The service is provided by Quentn.com GmbH: [terms of service](https://quentn.co
 * Initial version.
 
 == Upgrade Notice ==
+
+= 1.2.19 - Security Update =
+This release updates bundled JavaScript libraries with known vulnerabilities and hardens the placeholders in page content. It includes the fix for the vulnerability in the Quentn autologin links (CVE-2026-126719). Please update immediately.
 
 = 1.2.18 - Security Update =
 This release includes the fix for a vulnerability in the Quentn autologin links that can be exploited without logging in (CVE-2026-126719) and further security hardening. Please update immediately. Requires PHP 7.2.5 or higher.

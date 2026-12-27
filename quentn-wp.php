@@ -16,7 +16,7 @@
  * Plugin Name:       Quentn WP
  * Plugin URI:        https://help.quentn.com/hc/de/articles/4534912784529
  * Description:       This plugin allows you to restrict access to specific pages, create custom access links and create dynamic page countdowns. Optionally, you can connect your Quentn account to your WordPress installation to share contacts and manage access restrictions through Quentn.
- * Version:           1.2.18
+ * Version:           1.2.19
  * Requires at least: 4.6.0
  * Requires PHP:      7.2.5
  * Author:            Quentn.com GmbH
@@ -36,7 +36,7 @@ if ( ! defined( 'WPINC' ) ) {
 
 define( "QUENTN_WP_PLUGIN_DIR", plugin_dir_path( __FILE__ ) );
 define( "QUENTN_WP_PLUGIN_URL", plugin_dir_url(  __FILE__ ) );
-define( 'QUENTN_WP_VERSION', '1.2.18' );
+define( 'QUENTN_WP_VERSION', '1.2.19' );
 define( 'QUENTN_WP_DB_VERSION', '1.1' );
 
 define( "TABLE_QUENTN_RESTRICTIONS", 'qntn_restrictions' );

@@ -125,7 +125,7 @@ class Quentn_Wp_Admin {
             wp_enqueue_style(  'quentn.jquery.ui.min.css', plugin_dir_url( __FILE__ ) . 'css/jquery-ui.min.css', array(), $this->version );
 
             //add select2 style to select quentn tags for new users
-            wp_enqueue_style( 'quentn.select2.min.css', plugin_dir_url( __FILE__ ) . 'css/select2.min.css', array(), $this->version );
+            wp_enqueue_style( 'quentn.select2.min.css', plugin_dir_url( __FILE__ ) . 'css/select2.min.css', array(), '4.2.0' );
 
             //add custom style
             wp_enqueue_style( 'quentn.admin.style.css', plugin_dir_url( __FILE__ ) . 'css/admin-style.css', array(), $this->version );
@@ -172,11 +172,11 @@ class Quentn_Wp_Admin {
         ) ) )  {
 
             // Popper (depends on jQuery)
-            wp_register_script( 'quentn.popper.min.js', plugin_dir_url( __FILE__ ) . 'js/popper.min.js', array('jquery'), $this->version, false );
+            wp_register_script( 'quentn.popper.min.js', plugin_dir_url( __FILE__ ) . 'js/popper.min.js', array('jquery'), '1.16.1', false );
             wp_enqueue_script( 'quentn.popper.min.js' );
 
             // Bootstrap (depends on jQuery and Popper)
-            wp_register_script( 'quentn.bootstrap.js', plugin_dir_url( __FILE__ ) . 'js/bootstrap.min.js', array('jquery', 'quentn.popper.min.js'), '4.4.1', false );
+            wp_register_script( 'quentn.bootstrap.js', plugin_dir_url( __FILE__ ) . 'js/bootstrap.min.js', array('jquery', 'quentn.popper.min.js'), '4.6.2', false );
             wp_enqueue_script( 'quentn.bootstrap.js' );
 
             // Built-in Moment
@@ -187,7 +187,7 @@ class Quentn_Wp_Admin {
             wp_enqueue_script( 'quentn.tempusdominus-bootstrap-4.min' );
 
             // Select2 script to select quentn tags for new users
-            wp_register_script( 'quentn.select2.js', plugin_dir_url( __FILE__ ) . 'js/select2.min.js', array( 'jquery' ), '4.0.3', true );
+            wp_register_script( 'quentn.select2.js', plugin_dir_url( __FILE__ ) . 'js/select2.min.js', array( 'jquery' ), '4.2.0', true );
             wp_enqueue_script( 'quentn.select2.js' );
 
             //  Touchspin script file

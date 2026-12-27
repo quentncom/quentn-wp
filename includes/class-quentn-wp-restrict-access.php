@@ -62,9 +62,7 @@ class Quentn_Wp_Restrict_Access
 	 */
 	public function quentn_content_permission_check( $content ) {
 
-		$m = new Mustache_Engine;
-		$this->set_replacement_values();
-		$content = $m->render( $content, $this->get_replacement_values() );
+		$content = $this->render_placeholders( $content );
 
 		//if user can edit posts permission or page restriction is not avtive, return content
 		if ( current_user_can( 'edit_pages' ) || ! $page_meta = $this->get_quentn_post_restrict_meta() ) {
@@ -135,10 +133,45 @@ class Quentn_Wp_Restrict_Access
 	 * @return string
 	 */
 	public function quentn_change_page_title( $title ) {
-		$m = new Mustache_Engine;
-		$this->set_replacement_values();
+		return $this->render_placeholders( $title );
+	}
 
-		return $m->render( $title, $this->get_replacement_values() );
+	/**
+	 * Replace Mustache placeholders, e.g. {{first_name}}, with the data of the visitor
+	 *
+	 * @since  1.2.19
+	 * @access private
+	 * @param string $content
+	 * @return string
+	 */
+	private function render_placeholders( $content ) {
+		$has_placeholders = is_string( $content ) && strpos( $content, '{{' ) !== false;
+
+		//the data of a qntn link is saved for later visits, so it has to be processed even if this page has no placeholders
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Processing inbound tracking link from external CRM/Email system. A WordPress nonce cannot be provided.
+		if ( $has_placeholders || isset( $_GET['qntn'] ) ) {
+			$this->set_replacement_values();
+		}
+
+		if ( ! $has_placeholders ) {
+			return $content;
+		}
+
+		//The values can come from the url. Escape them here instead of in Mustache, which would output {{{name}}} and
+		//{{&name}} unescaped and leaves single quotes as they are.
+		$values = array_map( 'esc_html', $this->get_replacement_values() );
+		$m      = new Mustache_Engine( array(
+			'escape' => function( $value ) {
+				return $value;
+			},
+		) );
+
+		try {
+			return $m->render( $content, $values );
+		} catch ( Mustache_Exception $e ) {
+			//not a valid template, e.g. a code sample containing {{#if}}: show it unchanged instead of breaking the page
+			return $content;
+		}
 	}
 
 	/**
